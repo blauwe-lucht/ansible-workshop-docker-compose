@@ -1,0 +1,7 @@
+---
+vault_alice_db_password: alice-s3cret
+vault_bob_db_password: bob-s3cret
+vault_carol_db_password: carol-s3cret
+vault_erin_db_password: erin-s3cret
+vault_frank_db_password: frank-s3cret
+vault_grace_db_password: grace-s3cret

@@ -1,0 +1,8 @@
+---
+- name: Set up application users
+  hosts: all
+  become: true
+  tasks:
+    - name: Show the application groups
+      ansible.builtin.debug:
+        var: app_groups

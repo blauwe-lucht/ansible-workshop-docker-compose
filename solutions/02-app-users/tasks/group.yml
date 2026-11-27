@@ -1,0 +1,13 @@
+---
+- name: Create group {{ app_group.name }}
+  ansible.builtin.group:
+    name: "{{ app_group.name }}"
+    gid: "{{ app_group.base_uid }}"
+
+- name: Set up the users
+  ansible.builtin.include_tasks: user.yml
+  loop: "{{ app_group.users }}"
+  loop_control:
+    loop_var: app_user
+    index_var: app_user_index
+    label: "{{ app_user.name }}"

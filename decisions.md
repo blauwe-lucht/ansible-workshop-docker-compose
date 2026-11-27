@@ -53,6 +53,15 @@
   every build a new image ID, so `docker compose up -d --build` would recreate
   all containers after any change. The images stay local, where nobody
   verifies provenance.
+- **Exercise 02 covers concepts taught orally** (`become`, `group_vars`,
+  loops, conditionals): the students learned them in class without exercises.
+  Exercises for them may come before it later.
+- **Plain-text `vault.yml` in exercise 02**: Vault isn't taught yet, but the
+  `vault_` variables already follow its convention, so a later exercise only
+  has to encrypt the file.
+- **Plain-text `ansible_become_password` in `group_vars`** when a play needs
+  root: `ansible` needs its password for `sudo`, and the command stays
+  `ansible-playbook playbook.yml` without prompts.
 - **Exercise instructions in English**, matching Ansible docs and module names.
 - **Exercise structure**: each exercise starts from a working setup and asks
   one small change. The solution is the full exercise directory after that

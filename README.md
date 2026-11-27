@@ -41,8 +41,11 @@ e.g. `ssh ansible@172.30.0.11`.
 
 1. [Ping your hosts][ex1]: control and managed nodes, inventory,
    `ansible.cfg`, playbook, ping, Python interpreter.
+2. [Application users][ex2]: `become`, `group_vars`, users, groups and
+   files, nested loops with `include_tasks`, conditionals.
 
 [ex1]: exercises/01-ping/README.md
+[ex2]: exercises/02-app-users/README.md
 
 ## Reset the nodes
 
