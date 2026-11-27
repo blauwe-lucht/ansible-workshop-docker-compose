@@ -27,8 +27,8 @@ SSH and static IPs, so they behave like VMs. See [README.md](README.md) for usag
 ## Status
 
 Exercise 01 (ping) is the blueprint and awaits the user's refinement.
-Exercises 02 (application users) and 03 (health report) are done and tested
-on both nodes.
+Exercises 02 (application users), 03 (health report) and 04 (nginx role) are
+done and tested on both nodes.
 
 - [decisions.md](decisions.md)
 - [todo.md](todo.md)

@@ -1,0 +1,22 @@
+---
+- name: Set up the web server
+  hosts: all
+  become: true
+  vars:
+    http_port: 8080
+    site_title: Ansible workshop
+  tasks:
+    - name: Install nginx
+      ansible.builtin.include_tasks: tasks/install.yml
+
+    - name: Set up the site
+      ansible.builtin.include_tasks: tasks/configure.yml
+
+    - name: Start nginx
+      ansible.builtin.include_tasks: tasks/service.yml
+
+  handlers:
+    - name: Reload nginx
+      ansible.builtin.systemd_service:
+        name: nginx
+        state: reloaded

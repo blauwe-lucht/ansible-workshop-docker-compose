@@ -1,0 +1,4 @@
+---
+nginx_site_name: site
+nginx_http_port: 8080
+nginx_site_title: Ansible workshop

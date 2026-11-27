@@ -68,6 +68,13 @@
   lint guidance.
 - **Exercise 03 requires modules over `command`**: `ansible-lint` doesn't flag
   `command: touch`, so the assignment states it.
+- **Exercise 04 uses one nginx with a site per role use**: the exercise is
+  about roles, not nginx; separate nginx processes would need custom systemd
+  units. Students choose how to use the role twice (`roles:` or
+  `include_role`).
+- **Exercise 04 step 1 is checked with `changed=0`**: a refactor into a role
+  must not change the nodes. Before step 2 the nodes are reset, because the
+  step 1 site would linger on port 8080.
 - **Exercise instructions in English**, matching Ansible docs and module names.
 - **Exercise structure**: each exercise starts from a working setup and asks
   one small change. The solution is the full exercise directory after that
