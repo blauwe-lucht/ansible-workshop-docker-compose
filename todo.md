@@ -5,7 +5,6 @@
 - [ ] Optionally add exercises before 02 for the concepts taught orally:
   `become`, users and groups, variables, `group_vars`, loops, conditionals
   and filters, files.
-- [ ] Add a Vault exercise that encrypts `group_vars/all/vault.yml`.
 - [ ] Student laptop (Rancher Desktop, Windows 11) can't reach the Docker
   engine from Windows: "timed out dialing Hyper-V socket", even for
   `docker run --rm hello-world`. Docker inside the VM works

@@ -1,5 +1,7 @@
 # Decisions
 
+## Lab
+
 - **Rocky Linux 9 base image** for all containers (`rockylinux/rockylinux`,
   published by the Rocky project): closest free match to the students' RHEL 9
   environment. UBI 9 lacks openssh-server in its free repos.
@@ -16,9 +18,9 @@
   VMs. Other subnets may clash with existing Docker networks or VPNs.
 - **SSH login from the host** as `ansible`/`ansible` on `127.0.0.1:2220`
   (acs), `:2221` and `:2222` (nodes): simplest for students, and it matches
-  how they reach a control node at work; the ports are only reachable from the local
-  machine. Port mapping also works on Docker Desktop, where container IPs are
-  not reachable from the host.
+  how they reach a control node at work; the ports are only reachable from
+  the local machine. Port mapping also works on Docker Desktop, where
+  container IPs are not reachable from the host.
 - **Ansible from pip in a venv** (`/opt/ansible`, Python 3.12, version pinned
   in `acs/Dockerfile`): RHEL's `ansible-core` package is too old.
 - **`ansible-lint` in the same venv** (version pinned): students check their
@@ -29,39 +31,60 @@
 - **Ansible environment in `/etc/profile.d/`** on acs: login sessions under
   systemd don't inherit Docker `ENV` variables.
 - **SSH key in a shared named volume** (`ssh-keys`): `acs` generates the key
-  at first boot, nodes install the public key at boot. The key survives container
-  recreation.
+  at first boot, nodes install the public key at boot. The key survives
+  container recreation.
 - **Host keys accepted automatically** via `acs/ssh_config`: nodes get new host
   keys on rebuild, and exercise `ansible.cfg` files stay free of SSH settings.
 - **User `ansible` with UID 1000** on all containers: matches the host user, so
   students can edit the bind-mounted exercises with their own editor.
-- **Exercises don't point to solutions**, and `solutions/` is not mounted in
-  `acs`: students try first instead of looking up the answer. Assignments
-  state the goal, not the exact change.
-- **Students use Rancher Desktop on Windows** with the dockerd (moby) engine:
-  it provides `docker compose`.
+- **The lab targets Rancher Desktop on Windows** with the dockerd (moby)
+  engine: that's the students' setup, and it provides `docker compose`.
 - **`ANSIBLE_CONFIG=.` on acs**: Windows bind mounts look world-writable, and
   Ansible skips `./ansible.cfg` in a world-writable directory. An explicit
   `ANSIBLE_CONFIG` bypasses that check, so students can clone on Windows.
 - **LF line endings via `.gitattributes`**: Git for Windows checks out CRLF by
   default, which breaks the shell scripts in the containers.
-- **Explicit `interpreter_python = /usr/bin/python3`** in exercise
-  `ansible.cfg` files, introduced in exercise 01: it removes the discovery
-  warning and keeps the interpreter fixed, unlike `auto_silent`, which only
-  hides the warning.
 - **Builds without provenance attestations** (`provenance: false`): they give
   every build a new image ID, so `docker compose up -d --build` would recreate
   all containers after any change. The images stay local, where nobody
   verifies provenance.
-- **Exercise 02 covers concepts taught orally** (`become`, `group_vars`,
-  loops, conditionals): the students learned them in class without exercises.
-  Exercises for them may come before it later.
-- **Plain-text `vault.yml` in exercise 02**: Vault isn't taught yet, but the
-  `vault_` variables already follow its convention, so a later exercise only
-  has to encrypt the file.
+
+## Exercises
+
+- **Exercise instructions in English**, matching Ansible docs and module names.
+- **Exercise structure**: an exercise starts from a working setup, a broken
+  one, or an empty directory, and has one or more steps, each with its own
+  goal. The solution is the exercise directory after all steps. Every
+  exercise has `playbook.yml` as its entry point, so students always know
+  what to run.
+- **Exercises use concepts from earlier exercises or from class**: some
+  concepts are taught orally, without an exercise of their own.
+- **From exercise 05, an exercise may start from an empty directory** with
+  only `README.md`: by then students know the boilerplate (`ansible.cfg`,
+  inventory, `group_vars`), and writing it themselves shows they remember it.
+  The README then states every requirement.
+- **Exercises don't point to solutions**, and `solutions/` is not mounted in
+  `acs`: students try first instead of looking up the answer. Assignments
+  state the goal, not the exact change.
+- **Markdown follows markdownlint and playbooks follow `ansible-lint` default
+  rules**, including 80-character Markdown lines; warnings are fixed, not
+  suppressed.
+- **Explicit `interpreter_python = /usr/bin/python3`** in exercise
+  `ansible.cfg` files, introduced in exercise 01: it removes the discovery
+  warning and keeps the interpreter fixed, unlike `auto_silent`, which only
+  hides the warning.
 - **Plain-text `ansible_become_password` in `group_vars`** when a play needs
-  root: `ansible` needs its password for `sudo`, and the command stays
-  `ansible-playbook playbook.yml` without prompts.
+  root, until exercise 06 moves it into the vault: `ansible` needs its
+  password for `sudo`, and the command stays `ansible-playbook playbook.yml`
+  without prompts.
+
+## Per exercise
+
+- **Exercise 02 covers concepts taught orally** (`become`, `group_vars`,
+  loops, conditionals): the students learned them in class.
+- **Plain-text `vault.yml` in exercise 02**: Vault isn't taught yet, but the
+  `vault_` variables already follow its convention, so exercise 06 only has
+  to encrypt the values.
 - **Exercise 03 starts from a broken playbook**: the `command`/`shell`
   lessons are failure modes, so every student must run into each of them.
   A commented-out trial at the end makes students apply the fixes without
@@ -75,23 +98,25 @@
 - **Exercise 04 step 1 is checked with `changed=0`**: a refactor into a role
   must not change the nodes. Before step 2 the nodes are reset, because the
   step 1 site would linger on port 8080.
-- **From exercise 05, an exercise may start from an empty directory** with
-  only `README.md`: by then students know the boilerplate (`ansible.cfg`,
-  inventory, `group_vars`), and writing it themselves shows they remember it.
-  The README then states every requirement.
 - **Exercise 05 uses `geerlingguy.nginx` 3.3.1**: it works on Rocky 9 and is
   idempotent. Students first search and compare roles themselves, then all
-  use this one for a common base. Its `meta/main.yml` lists no EL platforms,
-  which makes a good discussion on metadata versus testing.
+  use this one for a common base. Its `meta/main.yml` lists no EL platforms
+  although it works, which shows that only testing proves support.
 - **`.ansible-lint` excludes `~/.ansible/roles/`** in exercise 05:
   `ansible-lint` also lints installed Galaxy roles, and code you don't
   maintain isn't yours to fix.
-- **Exercise instructions in English**, matching Ansible docs and module names.
-- **Exercise structure**: each exercise starts from a working setup and asks
-  one small change. The solution is the full exercise directory after that
-  change. Every exercise has `playbook.yml` as its entry point, so students
-  always know what to run. An exercise only uses concepts from itself and
-  earlier exercises.
-- **Markdown follows markdownlint and playbooks follow `ansible-lint` default
-  rules**, including 80-character Markdown lines; warnings are fixed, not
-  suppressed.
+- **Exercise 06 starts from the exercise 02 solution**: the work is about
+  Vault, not rebuilding.
+- **Exercise 06 encrypts values with `encrypt_string` and a TLS key as a
+  whole file**: variables keep readable, searchable names, while a key is a
+  secret as a whole and deployed as-is. Doing both shows when to use which.
+  The solution commits a meaningless test key, encrypted.
+- **Exercise 06 has students retrieve a secret without a hint**:
+  `ansible-vault view` refuses a vars file with inline values, which shows
+  that only the values are encrypted.
+- **Exercise 06 starts with a vault password file, then replaces it**: the
+  file makes the first steps easy, and finding an alternative teaches that a
+  stored password undoes the encryption. The solution uses
+  `ask_vault_pass = true`.
+- **Solutions use vault password `workshop`**: the trainer can open and run
+  them; students choose their own.

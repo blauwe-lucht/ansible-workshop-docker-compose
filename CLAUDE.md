@@ -9,8 +9,8 @@ SSH and static IPs, so they behave like VMs. See [README.md](README.md) for usag
 - `compose.yml`, `acs/`, `node/`: the lab; `common/` holds the shared image
   setup.
 - `exercises/NN-name/`: `README.md` (Goal, Concepts, Start, Assignment,
-  Expected result) plus the full Ansible setup in its starting state; from
-  exercise 05 on, the README may be the only file.
+  Expected result) plus the full Ansible setup in its starting state,
+  working or broken; from exercise 05 on, the README may be the only file.
   The entry point is always `playbook.yml`, run with
   `ansible-playbook playbook.yml`.
 - `solutions/NN-name/`: the same directory after the assignment is done
@@ -18,9 +18,11 @@ SSH and static IPs, so they behave like VMs. See [README.md](README.md) for usag
 
 ## Exercise rules
 
-- One small change per exercise; related concepts may be combined.
+- One or more steps per exercise, each with its own goal; related concepts
+  may be combined.
 - Never refer to the solution; state the goal, not the exact change.
-- Only use concepts introduced in the same or an earlier exercise.
+- Only use concepts from the same or an earlier exercise, or taught in class.
+- Test each exercise and solution on both nodes, then reset the nodes.
 - Add each exercise to the list in README.md.
 - Markdown passes markdownlint and playbooks pass `ansible-lint`, with
   default rules.
@@ -28,8 +30,8 @@ SSH and static IPs, so they behave like VMs. See [README.md](README.md) for usag
 ## Status
 
 Exercise 01 (ping) is the blueprint and awaits the user's refinement.
-Exercises 02 (application users), 03 (health report), 04 (nginx role) and 05
-(Galaxy role) are done and tested on both nodes.
+Exercises 02 (application users), 03 (health report), 04 (nginx role), 05
+(Galaxy role) and 06 (Vault) are done and tested on both nodes.
 
 - [decisions.md](decisions.md)
 - [todo.md](todo.md)

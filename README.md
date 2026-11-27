@@ -49,12 +49,15 @@ e.g. `ssh ansible@172.30.0.11`.
    role twice with different variables.
 5. [A role from Galaxy][ex5]: choosing a role, `requirements.yml`, role
    variables, `.ansible-lint`; a project from scratch.
+6. [Vault][ex6]: encrypted values and files, retrieving secrets, vault password
+   file and alternatives, `no_log`.
 
 [ex1]: exercises/01-ping/README.md
 [ex2]: exercises/02-app-users/README.md
 [ex3]: exercises/03-health-report/README.md
 [ex4]: exercises/04-nginx-role/README.md
 [ex5]: exercises/05-galaxy-role/README.md
+[ex6]: exercises/06-vault/README.md
 
 ## Reset the nodes
 

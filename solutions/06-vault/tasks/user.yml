@@ -1,0 +1,16 @@
+---
+- name: Create user {{ app_user.name }}
+  ansible.builtin.user:
+    name: "{{ app_user.name }}"
+    uid: "{{ app_group.base_uid + app_user_index + 1 }}"
+    group: "{{ app_group.name }}"
+
+- name: Write the database password of {{ app_user.name }}
+  ansible.builtin.copy:
+    content: "{{ app_user.db_password }}\n"
+    dest: "/home/{{ app_user.name }}/db.pass"
+    owner: "{{ app_user.name }}"
+    group: "{{ app_group.name }}"
+    mode: "0600"
+  when: app_user.db_password is defined
+  no_log: true

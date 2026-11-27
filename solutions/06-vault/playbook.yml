@@ -1,0 +1,25 @@
+---
+- name: Set up application users
+  hosts: all
+  become: true
+  tasks:
+    - name: Show the application groups
+      ansible.builtin.debug:
+        msg: "{{ app_groups | map(attribute='name') }}"
+
+    - name: Set up the groups
+      ansible.builtin.include_tasks: tasks/group.yml
+      loop: "{{ app_groups }}"
+      loop_control:
+        loop_var: app_group
+        label: "{{ app_group.name }}"
+      when: app_group.enabled
+
+    - name: Deploy the TLS key of the application
+      ansible.builtin.copy:
+        src: app.key
+        dest: /etc/pki/tls/private/app.key
+        owner: root
+        group: root
+        mode: "0600"
+      no_log: true
