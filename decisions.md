@@ -120,3 +120,11 @@
   `ask_vault_pass = true`.
 - **Solutions use vault password `workshop`**: the trainer can open and run
   them; students choose their own.
+- **Exercise 07 starts from a working playbook built on `local_action`**:
+  `ansible-lint` flags it, so students would never write it from scratch,
+  yet they meet it in existing code. Its nginx is a plain install with the
+  default site: the exercise is about delegation, not nginx.
+- **Exercise 07 leaves out `run_once`**: it runs once per batch and not at
+  all once with `strategy: free`, which is too much fine print for a basic
+  course, and `ansible-lint` flags every use. Work for the whole group, such
+  as a report on `acs`, goes in a separate play on `localhost`.

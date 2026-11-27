@@ -31,7 +31,8 @@ SSH and static IPs, so they behave like VMs. See [README.md](README.md) for usag
 
 Exercise 01 (ping) is the blueprint and awaits the user's refinement.
 Exercises 02 (application users), 03 (health report), 04 (nginx role), 05
-(Galaxy role) and 06 (Vault) are done and tested on both nodes.
+(Galaxy role), 06 (Vault) and 07 (delegation) are done and tested on both
+nodes.
 
 - [decisions.md](decisions.md)
 - [todo.md](todo.md)

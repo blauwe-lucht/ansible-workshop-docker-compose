@@ -1,0 +1,3 @@
+{% for host in groups['all'] %}
+{{ host }}: {{ hostvars[host]['ansible_facts']['distribution'] }} {{ hostvars[host]['ansible_facts']['distribution_version'] }}
+{% endfor %}

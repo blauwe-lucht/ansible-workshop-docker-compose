@@ -1,0 +1,42 @@
+---
+- name: Set up the web servers
+  hosts: all
+  become: true
+  tasks:
+    - name: Install nginx
+      ansible.builtin.dnf:
+        name: nginx
+        state: present
+
+    - name: Create the home page
+      ansible.builtin.copy:
+        content: "<h1>Served by {{ inventory_hostname }}</h1>\n"
+        dest: /usr/share/nginx/html/index.html
+        mode: "0644"
+
+    - name: Start nginx
+      ansible.builtin.systemd_service:
+        name: nginx
+        state: started
+        enabled: true
+
+    - name: Check the site
+      ansible.builtin.uri:
+        url: "http://{{ inventory_hostname }}"
+      delegate_to: localhost
+
+    - name: Check the site from the other nodes
+      ansible.builtin.uri:
+        url: "http://{{ inventory_hostname }}"
+      delegate_to: "{{ item }}"
+      loop: "{{ ansible_play_hosts | difference([inventory_hostname]) }}"
+
+- name: Report on the web servers
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Write the report
+      ansible.builtin.template:
+        src: nodes-report.txt.j2
+        dest: /home/ansible/nodes-report.txt
+        mode: "0644"

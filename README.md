@@ -51,6 +51,8 @@ e.g. `ssh ansible@172.30.0.11`.
    variables, `.ansible-lint`; a project from scratch.
 6. [Vault][ex6]: encrypted values and files, retrieving secrets, vault password
    file and alternatives, `no_log`.
+7. [Delegation][ex7]: `delegate_to`, `local_action`, implicit `localhost`,
+   `become` on delegated tasks, several plays, `hostvars`.
 
 [ex1]: exercises/01-ping/README.md
 [ex2]: exercises/02-app-users/README.md
@@ -58,6 +60,7 @@ e.g. `ssh ansible@172.30.0.11`.
 [ex4]: exercises/04-nginx-role/README.md
 [ex5]: exercises/05-galaxy-role/README.md
 [ex6]: exercises/06-vault/README.md
+[ex7]: exercises/07-delegation/README.md
 
 ## Reset the nodes
 
