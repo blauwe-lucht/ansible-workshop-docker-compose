@@ -1,0 +1,12 @@
+---
+ansible_become_password: ansible
+sites:
+  - name: workshop
+    port: 8080
+    title: Ansible workshop
+  - name: docs
+    port: 8081
+    title: Workshop docs
+  - name: api
+    port: 8082
+    title: Workshop API

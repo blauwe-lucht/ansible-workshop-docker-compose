@@ -1,0 +1,120 @@
+---
+- name: Set up the web servers
+  hosts: all
+  become: true
+  tasks:
+    - name: Install nginx
+      ansible.builtin.dnf:
+        name: nginx
+        state: present
+
+    - name: Create the web root of workshop
+      ansible.builtin.file:
+        path: /usr/share/nginx/workshop
+        state: directory
+        mode: "0755"
+
+    - name: Configure the workshop site
+      ansible.builtin.copy:
+        content: |
+          server {
+              listen 8080;
+              root /usr/share/nginx/workshop;
+          }
+        dest: /etc/nginx/conf.d/workshop.conf
+        mode: "0644"
+
+    - name: Create the workshop home page on node1
+      ansible.builtin.copy:
+        content: |
+          <!DOCTYPE html>
+          <html>
+          <head>
+            <title>Ansible workshop</title>
+          </head>
+          <body>
+            <h1>Ansible workshop</h1>
+            <p>Served by node1 in Amsterdam.</p>
+          </body>
+          </html>
+        dest: /usr/share/nginx/workshop/index.html
+        mode: "0644"
+      when: inventory_hostname == 'node1'
+
+    - name: Create the workshop home page on node2
+      ansible.builtin.copy:
+        content: |
+          <!DOCTYPE html>
+          <html>
+          <head>
+            <title>Ansible workshop</title>
+          </head>
+          <body>
+            <h1>Ansible workshop</h1>
+            <p>Served by node2 in Rotterdam.</p>
+          </body>
+          </html>
+        dest: /usr/share/nginx/workshop/index.html
+        mode: "0644"
+      when: inventory_hostname == 'node2'
+
+    - name: Create the web root of docs
+      ansible.builtin.file:
+        path: /usr/share/nginx/docs
+        state: directory
+        mode: "0755"
+
+    - name: Configure the docs site
+      ansible.builtin.copy:
+        content: |
+          server {
+              listen 8081;
+              root /usr/share/nginx/docs;
+          }
+        dest: /etc/nginx/conf.d/docs.conf
+        mode: "0644"
+
+    - name: Create the docs home page on node1
+      ansible.builtin.copy:
+        content: |
+          <!DOCTYPE html>
+          <html>
+          <head>
+            <title>Workshop docs</title>
+          </head>
+          <body>
+            <h1>Workshop docs</h1>
+            <p>Served by node1 in Amsterdam.</p>
+          </body>
+          </html>
+        dest: /usr/share/nginx/docs/index.html
+        mode: "0644"
+      when: inventory_hostname == 'node1'
+
+    - name: Create the docs home page on node2
+      ansible.builtin.copy:
+        content: |
+          <!DOCTYPE html>
+          <html>
+          <head>
+            <title>Workshop docs</title>
+          </head>
+          <body>
+            <h1>Workshop docs</h1>
+            <p>Served by node2 in Rotterdam.</p>
+          </body>
+          </html>
+        dest: /usr/share/nginx/docs/index.html
+        mode: "0644"
+      when: inventory_hostname == 'node2'
+
+    - name: Start nginx
+      ansible.builtin.systemd_service:
+        name: nginx
+        state: started
+        enabled: true
+
+    - name: Restart nginx to load the configuration
+      ansible.builtin.systemd_service:
+        name: nginx
+        state: restarted

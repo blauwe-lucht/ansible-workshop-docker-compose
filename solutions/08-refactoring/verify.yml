@@ -1,0 +1,34 @@
+---
+- name: Verify the web servers
+  hosts: all
+  gather_facts: false
+  vars:
+    expected_sites:
+      - port: 8080
+        title: Ansible workshop
+      - port: 8081
+        title: Workshop docs
+      - port: 8082
+        title: Workshop API
+    expected_datacenters:
+      node1: Amsterdam
+      node2: Rotterdam
+  tasks:
+    - name: Fetch the home pages
+      ansible.builtin.uri:
+        url: http://{{ inventory_hostname }}:{{ item.port }}
+        return_content: true
+      loop: "{{ expected_sites }}"
+      delegate_to: localhost
+      register: home_pages
+
+    - name: Check the home pages
+      ansible.builtin.assert:
+        that:
+          - "'<h1>' ~ item.item.title ~ '</h1>' in item.content"
+          - "'Served by ' ~ inventory_hostname ~ ' in '
+            ~ expected_datacenters[inventory_hostname] ~ '.'
+            in item.content"
+      loop: "{{ home_pages.results }}"
+      loop_control:
+        label: "{{ item.item.port }}"

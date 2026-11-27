@@ -53,6 +53,8 @@ e.g. `ssh ansible@172.30.0.11`.
    file and alternatives, `no_log`.
 7. [Delegation][ex7]: `delegate_to`, `local_action`, implicit `localhost`,
    `become` on delegated tasks, several plays, `hostvars`.
+8. [Refactoring][ex8]: infra tests with `verify.yml`, `assert`, test first,
+   code smells, small steps with commits, `changed=0` on a rerun.
 
 [ex1]: exercises/01-ping/README.md
 [ex2]: exercises/02-app-users/README.md
@@ -61,6 +63,7 @@ e.g. `ssh ansible@172.30.0.11`.
 [ex5]: exercises/05-galaxy-role/README.md
 [ex6]: exercises/06-vault/README.md
 [ex7]: exercises/07-delegation/README.md
+[ex8]: exercises/08-refactoring/README.md
 
 ## Reset the nodes
 

@@ -128,3 +128,22 @@
   all once with `strategy: free`, which is too much fine print for a basic
   course, and `ansible-lint` flags every use. Work for the whole group, such
   as a report on `acs`, goes in a separate play on `localhost`.
+- **Exercise 08 tests with an Ansible playbook, `verify.yml`**: it uses only
+  concepts students know, and it's what Molecule runs as its default
+  verifier. Testinfra would add pytest and Python; Molecule needs throwaway
+  machines, which means Docker inside the lab.
+- **Exercise 08's `verify.yml` types out its expected values**: a test that
+  reads the playbook's variables changes along with a mistake in them.
+- **Exercise 08's start passes `ansible-lint`**: the smells are ones lint
+  doesn't catch, which shows that passing lint isn't the same as easy to
+  change.
+- **Exercise 08's unconditional restart is fixed in its own step**: it's a
+  behavior change, and keeping it apart from the refactoring teaches to
+  never refactor and fix at once.
+- **Exercise 08 recommends a commit after each green step**: a commit is a
+  checkpoint to return to. Students commit on their own machine, where Git
+  is installed.
+- **Exercise 08 checks a refactoring by its effect on the nodes**
+  (`--check --diff` and `verify.yml`), not by the recap's `changed` count:
+  the count depends on how the tasks are structured, which is exactly what
+  a refactoring changes.
