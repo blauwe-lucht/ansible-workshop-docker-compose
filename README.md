@@ -47,11 +47,14 @@ e.g. `ssh ansible@172.30.0.11`.
    `changed_when`, `failed_when`, `argv`, modules first, `ansible-lint`.
 4. [An nginx role][ex4]: role layout, `defaults`, role variables, using a
    role twice with different variables.
+5. [A role from Galaxy][ex5]: choosing a role, `requirements.yml`, role
+   variables, `.ansible-lint`; a project from scratch.
 
 [ex1]: exercises/01-ping/README.md
 [ex2]: exercises/02-app-users/README.md
 [ex3]: exercises/03-health-report/README.md
 [ex4]: exercises/04-nginx-role/README.md
+[ex5]: exercises/05-galaxy-role/README.md
 
 ## Reset the nodes
 

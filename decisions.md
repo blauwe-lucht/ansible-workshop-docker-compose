@@ -75,6 +75,17 @@
 - **Exercise 04 step 1 is checked with `changed=0`**: a refactor into a role
   must not change the nodes. Before step 2 the nodes are reset, because the
   step 1 site would linger on port 8080.
+- **From exercise 05, an exercise may start from an empty directory** with
+  only `README.md`: by then students know the boilerplate (`ansible.cfg`,
+  inventory, `group_vars`), and writing it themselves shows they remember it.
+  The README then states every requirement.
+- **Exercise 05 uses `geerlingguy.nginx` 3.3.1**: it works on Rocky 9 and is
+  idempotent. Students first search and compare roles themselves, then all
+  use this one for a common base. Its `meta/main.yml` lists no EL platforms,
+  which makes a good discussion on metadata versus testing.
+- **`.ansible-lint` excludes `~/.ansible/roles/`** in exercise 05:
+  `ansible-lint` also lints installed Galaxy roles, and code you don't
+  maintain isn't yours to fix.
 - **Exercise instructions in English**, matching Ansible docs and module names.
 - **Exercise structure**: each exercise starts from a working setup and asks
   one small change. The solution is the full exercise directory after that

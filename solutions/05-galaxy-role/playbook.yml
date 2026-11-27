@@ -1,0 +1,35 @@
+---
+- name: Set up the web server
+  hosts: all
+  become: true
+  vars:
+    nginx_remove_default_vhost: true
+    nginx_vhosts:
+      - server_name: workshop
+        listen: "8080"
+        root: /usr/share/nginx/workshop
+        title: Ansible workshop
+      - server_name: docs
+        listen: "8081"
+        root: /usr/share/nginx/docs
+        title: Workshop docs
+  roles:
+    - geerlingguy.nginx
+  tasks:
+    - name: Create the web roots
+      ansible.builtin.file:
+        path: "{{ item.root }}"
+        state: directory
+        mode: "0755"
+      loop: "{{ nginx_vhosts }}"
+      loop_control:
+        label: "{{ item.server_name }}"
+
+    - name: Create the home pages
+      ansible.builtin.template:
+        src: index.html.j2
+        dest: "{{ item.root }}/index.html"
+        mode: "0644"
+      loop: "{{ nginx_vhosts }}"
+      loop_control:
+        label: "{{ item.server_name }}"
