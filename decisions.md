@@ -62,6 +62,12 @@
 - **Plain-text `ansible_become_password` in `group_vars`** when a play needs
   root: `ansible` needs its password for `sudo`, and the command stays
   `ansible-playbook playbook.yml` without prompts.
+- **Exercise 03 starts from a broken playbook**: the `command`/`shell`
+  lessons are failure modes, so every student must run into each of them.
+  A commented-out trial at the end makes students apply the fixes without
+  lint guidance.
+- **Exercise 03 requires modules over `command`**: `ansible-lint` doesn't flag
+  `command: touch`, so the assignment states it.
 - **Exercise instructions in English**, matching Ansible docs and module names.
 - **Exercise structure**: each exercise starts from a working setup and asks
   one small change. The solution is the full exercise directory after that

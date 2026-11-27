@@ -1,0 +1,37 @@
+---
+- name: Report on server health
+  hosts: all
+  become: true
+  tasks:
+    - name: Get the uptime
+      ansible.builtin.command: uptime
+      register: uptime
+
+    - name: Count the running processes
+      ansible.builtin.command: ps aux | wc -l
+      register: process_count
+
+    - name: Mark the report as done
+      ansible.builtin.command: touch /tmp/report_done
+
+    - name: Check the root login setting
+      ansible.builtin.command: grep ^PermitRootLogin /etc/ssh/sshd_config
+      register: root_login
+      changed_when: false
+
+    - name: Measure the log directory
+      ansible.builtin.shell: du -sh {{ log_dir }}
+      register: log_dir_size
+      changed_when: false
+
+    - name: Show the report
+      ansible.builtin.debug:
+        msg:
+          - "Uptime: {{ uptime.stdout }}"
+          - "Processes: {{ process_count.stdout }}"
+          - "Root login: {{ root_login.stdout | default('not set', true) }}"
+          - "Log directory size: {{ log_dir_size.stdout.split() | first }}"
+
+    # Tried to add the number failed services to the report. Couldn't get this to work.
+    # - name: Count failed services
+    #   ???

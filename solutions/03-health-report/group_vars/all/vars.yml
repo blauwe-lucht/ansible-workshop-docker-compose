@@ -1,0 +1,4 @@
+---
+ansible_become_password: ansible
+
+log_dir: /var/log
