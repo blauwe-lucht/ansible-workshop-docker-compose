@@ -123,7 +123,8 @@ up: the first failing check points at the broken layer.
 
 Each of these checks fails when you add it, and must pass before its step is
 done. It must also keep passing in every later step, so test what stays
-true, not a message that only shows on the way.
+true, not a message that only shows on the way, such as the "not allowed to
+connect" from step 4.
 
 ### Step 3: The secrets
 
@@ -166,10 +167,24 @@ Consider the best place to put this information for each server.
 
 Each site needs its own database and database user on the database server,
 and only its WordPress server knows which. Let the role create them, so
-adding a site needs no change to the database play. Each user may only
+adding a site needs no change to the database play. The role runs on the
+WordPress server, but the database lives elsewhere. Each user may only
 connect from its own WordPress server.
 
-Check by hand, on `acs`, that WordPress reaches its database:
+Build the role in two parts. Once WordPress is unpacked and httpd and PHP
+run, check by hand, on `acs`, that WordPress runs but has no settings yet:
+
+```bash
+curl -sI http://node2/ | grep Location
+```
+
+`-I` shows only the response headers: WordPress redirects to
+`http://node2/wp-admin/setup-config.php`, where it would ask for its
+settings. This check stops being true once WordPress has them, so it stays
+out of `verify.yml`.
+
+Then add the database, its user and the settings, and check by hand, on
+`acs`, that WordPress reaches its database:
 
 ```bash
 curl -s http://node2/wp-admin/install.php | grep '<title>'
@@ -224,9 +239,10 @@ the site's own title, and not every detail WordPress adds around it.
 Now `verify.yml` passes. A second run of `playbook.yml` shows `changed=0`,
 and `ansible-lint` passes.
 
-Adding a site takes a new node in `web` and its own variables, but no other
-change. Check your project for that: what would you change for a site
-`wiki` on a `node5`?
+Adding a site takes a new node in `web`, its own variables and its checks in
+`verify.yml`, but no change to the plays, the role or the templates. Check
+your project for that: what would you change for a site `wiki` on a
+`node5`?
 
 ### Extras
 

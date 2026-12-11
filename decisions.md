@@ -215,6 +215,13 @@
 - **Exercise 09 names the `ansible.mariadb` collection as preinstalled**:
   after exercise 05, students would otherwise add it to a
   `requirements.yml`.
+- **Exercise 09's role step hints at delegation without naming it**: it
+  says the database lives elsewhere than where the role runs. Without that,
+  beginners reach for a `hostvars` loop in the database play.
+- **Exercise 09's role step has a check halfway**, a redirect to
+  `setup-config.php` once WordPress runs without settings: the step is big,
+  and a single check at the end doesn't show which half failed. The check
+  stops being true later, so it stays out of `verify.yml`.
 - **Exercise 09's reference comes after the steps**, and each step links to
   the part it needs: students reach the assignment without first reading
   every Linux, web and database fact.
