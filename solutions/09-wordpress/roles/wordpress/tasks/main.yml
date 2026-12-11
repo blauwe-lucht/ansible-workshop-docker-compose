@@ -1,0 +1,36 @@
+---
+- name: Install httpd and PHP
+  ansible.builtin.dnf:
+    name:
+      - httpd
+      - php
+      - php-mysqlnd
+    state: present
+
+- name: Download and unpack WordPress {{ wordpress_version }}
+  ansible.builtin.unarchive:
+    src: https://wordpress.org/wordpress-{{ wordpress_version }}.tar.gz
+    dest: /var/www/html
+    remote_src: true
+    extra_opts:
+      - --strip-components=1
+    owner: apache
+    group: apache
+    creates: /var/www/html/wp-settings.php
+
+- name: Configure WordPress
+  ansible.builtin.template:
+    src: wp-config.php.j2
+    dest: /var/www/html/wp-config.php
+    owner: root
+    group: apache
+    mode: "0640"
+
+- name: Start PHP and httpd
+  ansible.builtin.systemd_service:
+    name: "{{ item }}"
+    state: started
+    enabled: true
+  loop:
+    - php-fpm
+    - httpd

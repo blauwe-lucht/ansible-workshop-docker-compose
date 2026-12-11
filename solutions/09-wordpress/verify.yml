@@ -1,0 +1,28 @@
+---
+- name: Verify the WordPress sites
+  hosts: localhost
+  gather_facts: false
+  vars:
+    expected_sites:
+      - host_name: blog.example.test
+        title: Workshop blog
+      - host_name: shop.example.test
+        title: Workshop shop
+  tasks:
+    - name: Fetch the home pages through the proxy
+      ansible.builtin.uri:
+        url: http://node1/
+        headers:
+          Host: "{{ item.host_name }}"
+        follow_redirects: none
+        return_content: true
+      loop: "{{ expected_sites }}"
+      register: home_pages
+
+    - name: Check that each site shows its own title
+      ansible.builtin.assert:
+        that:
+          - "'<title>' ~ item.item.title in item.content"
+      loop: "{{ home_pages.results }}"
+      loop_control:
+        label: "{{ item.item.host_name }}"

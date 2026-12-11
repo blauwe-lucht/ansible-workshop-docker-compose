@@ -1,0 +1,4 @@
+---
+wordpress_site: shop
+wordpress_server_name: shop.example.test
+wordpress_db_password: "{{ vault_shop_db_password }}"

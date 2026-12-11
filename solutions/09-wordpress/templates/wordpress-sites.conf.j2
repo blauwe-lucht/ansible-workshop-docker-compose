@@ -1,0 +1,11 @@
+{% for host in groups['web'] %}
+server {
+    listen 80;
+    server_name {{ hostvars[host]['wordpress_server_name'] }};
+
+    location / {
+        proxy_pass http://{{ host }};
+        proxy_set_header Host $host;
+    }
+}
+{% endfor %}

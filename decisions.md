@@ -14,6 +14,9 @@
   `ll`/`l.` aliases, plus Ubuntu-style `l` and `la` from `common/aliases.sh`.
 - **`ansible` is in `wheel`** and needs its password for `sudo`, like a regular
   VM user.
+- **Four managed nodes**: exercise 09 needs a proxy, two web servers and a
+  database server. Exercises 01 to 08 list only `node1` and `node2` in their
+  inventories, so the other nodes stay idle there.
 - **Static IPs** on subnet `172.30.0.0/24` so machines have fixed addresses like
   VMs. Other subnets may clash with existing Docker networks or VPNs.
 - **SSH login from the host** as `ansible`/`ansible` on `127.0.0.1:2220`
@@ -147,3 +150,33 @@
   (`--check --diff` and `verify.yml`), not by the recap's `changed` count:
   the count depends on how the tasks are structured, which is exactly what
   a refactoring changes.
+
+- **Exercise 09 is the final project**: two WordPress sites behind a proxy
+  with a shared database server, built from scratch. Each node has its own
+  job, unlike the earlier exercises where all nodes do the same.
+- **Exercise 09 gives the Linux, web and database facts**: the students are
+  engineers with little to medium knowledge of those, and two hours alone
+  leave no time to research them. The README states what each part needs,
+  so the work left is the Ansible.
+- **Exercise 09 uses `ansible.mariadb`**: `community.mysql` warns that its
+  MariaDB support is deprecated and points to it. It's in the Ansible
+  package, so students install nothing.
+- **Exercise 09 uses Rocky's default PHP 8.0 and httpd**: WordPress 7.1.5
+  needs PHP 7.4 or later, and Rocky's `php` package connects PHP to httpd by
+  itself. nginx on the web servers would need extra PHP-FPM setup.
+- **Exercise 09 finishes the WordPress setup with a given `curl` command**:
+  the title is stored in each site's database, so `verify.yml` checking it
+  through the proxy proves the routing and the separate databases. Doing it
+  in the playbook is an extra.
+- **Exercise 09's database users are limited to their server's IP address**:
+  MariaDB sees the client's IP, and Docker's reverse lookup doesn't return
+  the node name. The IP comes from the facts, so the web play runs first.
+- **Exercise 09 uses a vault password file**: `playbook.yml` and
+  `verify.yml` both load the vault and run often, and a prompt on every run
+  slows the final project down. Students keep the file outside the project,
+  readable only by them, as exercise 06 teaches. The solution keeps
+  `.vault-password` next to the playbook: its password `workshop` isn't a
+  secret, and the trainer can run it straight away.
+- **Exercise 09's reference comes after the steps**, and each step links to
+  the part it needs: students reach the assignment without first reading
+  every Linux, web and database fact.

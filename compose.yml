@@ -62,6 +62,24 @@ services:
       ansible-workshop:
         ipv4_address: 172.30.0.12
 
+  node3:
+    <<: *node
+    hostname: node3
+    ports:
+      - "127.0.0.1:2223:22"
+    networks:
+      ansible-workshop:
+        ipv4_address: 172.30.0.13
+
+  node4:
+    <<: *node
+    hostname: node4
+    ports:
+      - "127.0.0.1:2224:22"
+    networks:
+      ansible-workshop:
+        ipv4_address: 172.30.0.14
+
 volumes:
   ssh-keys:
 

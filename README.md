@@ -1,7 +1,7 @@
 # Ansible workshop
 
-A lab with one Ansible Control Server (`acs`) and two managed nodes
-(`node1`, `node2`), all on Rocky Linux 9.
+A lab with one Ansible Control Server (`acs`) and four managed nodes
+(`node1` to `node4`), all on Rocky Linux 9.
 
 ## Start the lab
 
@@ -18,6 +18,8 @@ Log in as `ansible` with password `ansible`:
 ssh -p 2220 ansible@localhost   # acs
 ssh -p 2221 ansible@localhost   # node1
 ssh -p 2222 ansible@localhost   # node2
+ssh -p 2223 ansible@localhost   # node3
+ssh -p 2224 ansible@localhost   # node4
 ```
 
 On `acs`, the exercises are in `~/exercises`. Edit the files on your own
@@ -28,6 +30,8 @@ machine or inside `acs`.
 | acs   | 172.30.0.10 |
 | node1 | 172.30.0.11 |
 | node2 | 172.30.0.12 |
+| node3 | 172.30.0.13 |
+| node4 | 172.30.0.14 |
 
 On Linux you can also reach the machines directly on their IP,
 e.g. `ssh ansible@172.30.0.11`.
@@ -55,6 +59,8 @@ e.g. `ssh ansible@172.30.0.11`.
    `become` on delegated tasks, several plays, `hostvars`.
 8. [Refactoring][ex8]: infra tests with `verify.yml`, `assert`, test first,
    code smells, small steps with commits, `changed=0` on a rerun.
+9. [Two WordPress sites][ex9]: inventory groups, a reverse proxy, a
+   database server, collections; a final project from scratch.
 
 [ex1]: exercises/01-ping/README.md
 [ex2]: exercises/02-app-users/README.md
@@ -64,14 +70,15 @@ e.g. `ssh ansible@172.30.0.11`.
 [ex6]: exercises/06-vault/README.md
 [ex7]: exercises/07-delegation/README.md
 [ex8]: exercises/08-refactoring/README.md
+[ex9]: exercises/09-wordpress/README.md
 
 ## Reset the nodes
 
 Recreate the nodes to undo everything Ansible or you changed on them:
 
 ```bash
-docker compose up -d --force-recreate node1 node2   # both nodes
-docker compose up -d --force-recreate node1         # one node
+docker compose up -d --force-recreate node1 node2 node3 node4   # all nodes
+docker compose up -d --force-recreate node1                     # one node
 ```
 
 `acs`, the exercises and the SSH key stay as they are.

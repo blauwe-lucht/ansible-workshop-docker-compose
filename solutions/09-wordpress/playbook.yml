@@ -1,0 +1,67 @@
+---
+- name: Set up the WordPress servers
+  hosts: web
+  become: true
+  roles:
+    - wordpress
+
+- name: Set up the database server
+  hosts: db
+  become: true
+  tasks:
+    - name: Install MariaDB
+      ansible.builtin.dnf:
+        name:
+          - mariadb-server
+          - python3-PyMySQL
+        state: present
+
+    - name: Start MariaDB
+      ansible.builtin.systemd_service:
+        name: mariadb
+        state: started
+        enabled: true
+
+    - name: Create a database per site
+      ansible.mariadb.mariadb_db:
+        name: "{{ hostvars[item]['wordpress_site'] }}"
+        login_unix_socket: /var/lib/mysql/mysql.sock
+      loop: "{{ groups['web'] }}"
+
+    - name: Create a database user per site, only for its WordPress server
+      ansible.mariadb.mariadb_user:
+        name: "{{ hostvars[item]['wordpress_site'] }}"
+        host: "{{ hostvars[item]['ansible_facts']['default_ipv4']['address'] }}"
+        password: "{{ hostvars[item]['wordpress_db_password'] }}"
+        priv: "{{ hostvars[item]['wordpress_site'] }}.*:ALL"
+        login_unix_socket: /var/lib/mysql/mysql.sock
+      loop: "{{ groups['web'] }}"
+      no_log: true
+
+- name: Set up the reverse proxy
+  hosts: proxy
+  become: true
+  tasks:
+    - name: Install nginx
+      ansible.builtin.dnf:
+        name: nginx
+        state: present
+
+    - name: Forward each site to its WordPress server
+      ansible.builtin.template:
+        src: wordpress-sites.conf.j2
+        dest: /etc/nginx/conf.d/wordpress-sites.conf
+        mode: "0644"
+      notify: Reload nginx
+
+    - name: Start nginx
+      ansible.builtin.systemd_service:
+        name: nginx
+        state: started
+        enabled: true
+
+  handlers:
+    - name: Reload nginx
+      ansible.builtin.systemd_service:
+        name: nginx
+        state: reloaded
