@@ -60,7 +60,9 @@ the passwords in plain text: the database passwords in
 
 ### Step 1: Encrypt the secrets
 
-Choose a vault password and put it in a file in your home directory on
+This step is completely manual. Don't create a playbook for it.
+
+Start by choosing a vault password and put it in a file in your home directory on
 `acs`. Point `ansible.cfg` to that file. Then encrypt every secret separately:
 
 1. Each database password in `vault.yml`.
@@ -72,45 +74,47 @@ passwords: only `!vault` values and references to `vault_` variables.
 
 ### Step 2: Encrypt a secret file
 
-The application needs a TLS private key on each node. Create one on `acs`:
+The application needs a TLS private key on each node. Create one manually on `acs`:
 
 ```bash
 mkdir files
 openssl genpkey -algorithm ed25519 -out files/app.key
 ```
 
-Encrypt the file as a whole, and deploy it to
+Encrypt the file as a whole using `ansible-vault`, and extend the playbook to deploy it to
 `/etc/pki/tls/private/app.key` on each node, owned by `root` and readable
 and writable only by `root`.
 
 ### Step 3: Retrieve a secret
 
 Erin forgot her database password. Find its plain text on `acs` with an
-ad-hoc command, without running the playbook or logging in on a node. Find
+ad-hoc ansible command, without running the playbook or logging in on a node. Find
 out why `ansible-vault view` works on `files/app.key` but not on `vault.yml`.
 
 ### Step 4: Without a password file
 
 A password file is convenient, but anyone who can read it can decrypt your
-secrets. Remove the file and the setting, and search the Ansible docs for
-another way to give Ansible the vault password. The password isn't stored
+secrets. Manually remove the file and the setting, and search the Ansible docs for
+another way to give Ansible the vault password. Make sure the password isn't stored
 anywhere on `acs`. Check that `ansible-lint` still works: it needs the vault
 password too.
 
 ### Step 5: Change a password
 
-Change Bob's database password to a new value, and check the new value the
-way you found in step 3. The next run only changes Bob's `db.pass`.
+Manually change Bob's database password to a new value.
 Encrypt the new value with the same vault password as the other secrets:
 Ansible can't decrypt a value encrypted with another one.
+Check the new value using the method you found in step 3.
+The next playbook run only changes Bob's `db.pass`.
 
 ### Step 6: Keep secrets out of the output
 
-Change a password again, and run the play with `--diff`. The output shows
-the old and the new password in plain text, although the vault encrypts
+Change a password again, and run the playbook with `--diff`. The output shows
+the old and the new password in plain text, even though the vault encrypts
 them. Reset a node, see "Reset the nodes" in the main README, and run the
-play with `--diff` again: the output shows the TLS key too. Make sure the
-output shows neither.
+play with `--diff` again: the output shows the TLS key too.
+
+Change the playbook to make sure the output shows neither.
 
 Finally, think about this: when do you encrypt a single value, and when a
 whole file?
