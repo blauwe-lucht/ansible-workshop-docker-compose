@@ -159,6 +159,9 @@
   (`--check --diff` and `verify.yml`), not by the recap's `changed` count:
   the count depends on how the tasks are structured, which is exactly what
   a refactoring changes.
+- **Exercise 08 teaches `~` for strings in `assert` conditions**: beginners
+  put `{{ }}` in `that`, which ansible-core 2.21 accepts with a deprecation
+  warning and `ansible-lint` doesn't flag.
 
 - **Exercise 09 is the final project**: two WordPress sites behind a proxy
   with a shared database server, built from scratch. Each node has its own

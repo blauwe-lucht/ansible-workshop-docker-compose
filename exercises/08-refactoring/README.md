@@ -11,8 +11,8 @@ does on the nodes, and prove that with tests you write first.
   behavior. Fixing a bug or adding a feature changes behavior; do that in a
   separate step, so you always know which change broke what.
 - **Infra tests**: a playbook such as `verify.yml` that checks the nodes from
-  the outside, the way a user sees them. It's to `playbook.yml` what unit
-  tests are to production code.
+  the outside, the way a user sees them. It checks the result, not the
+  code.
 - **Characterization tests**: tests that describe what the code does today,
   written before you change it. They're your safety net.
 - **Test behavior, not implementation**: the test holds its own expected
@@ -25,6 +25,9 @@ does on the nodes, and prove that with tests you write first.
   make it pass.
 - **`ansible.builtin.assert`**: fails a task unless every condition in `that`
   is true.
+- **Jinja expressions in `that`**: like `when`, each condition in `that` is
+  already a Jinja expression, so it takes no `{{ }}`. Join strings with `~`,
+  such as `'Served by ' ~ inventory_hostname`.
 - **`return_content: true`** on `ansible.builtin.uri`: puts the page in the
   result's `content`.
 - **`register` with `loop`**: the registered variable holds a list in
@@ -71,20 +74,22 @@ Write `verify.yml`, a playbook that checks from `acs` that each node serves:
 | 8080 | Ansible workshop |
 | 8081 | Workshop docs    |
 
-and that each home page shows `Served by <node> in <datacenter>.`
+and that each home page shows `Served by <node> in <datacenter>.` Run it
+with `ansible-playbook verify.yml`.
 
 Prove that the test can fail: stop nginx on `node1`, or change a title on
 `node2`, and run `verify.yml`. Run `playbook.yml` to repair the node, check
-that `verify.yml` passes again, and commit.
+that `verify.yml` passes again, and commit your changes to Git.
 
 ### Step 2: Find the smells
 
-Read `playbook.yml` and list what makes it hard to change. For each smell,
+Read `playbook.yml` and list what makes it hard to change. For each *code smell*,
 think about what you'd have to edit to add a site or a node.
 
 ### Step 3: Refactor
 
-Remove the smells, one at a time. After each change:
+Remove the smells, one at a time. When you're done, adding a site or a node
+means adding data, not tasks. After each change:
 
 1. `ansible-playbook playbook.yml --check --diff` shows no changes to files:
    your play would leave the nodes as they are.
