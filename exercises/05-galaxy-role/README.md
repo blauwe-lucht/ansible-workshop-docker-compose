@@ -31,13 +31,13 @@ from exercise 04, in a project you set up from scratch.
 
 ## Start
 
-The directory has only this README. You set up the whole project yourself in Part 2,
-like in the earlier exercises. Reset the nodes first, so the sites from
+The directory has only this README. You set up the whole project yourself in
+step 2, like in the earlier exercises. Reset the nodes first, so the sites from
 exercise 04 are gone; see "Reset the nodes" in the main README.
 
 ## Assignment
 
-### Part 1: Choose a role
+### Step 1: Choose a role
 
 Search Galaxy for nginx roles. Compare two or three on:
 
@@ -48,25 +48,25 @@ Search Galaxy for nginx roles. Compare two or three on:
 - whether it has tests.
 
 Pick one and write down why. Then compare your choice with
-`geerlingguy.nginx`: that's the role we'll use for part 2.
+`geerlingguy.nginx`: that's the role we'll use for step 2.
 
-### Part 2: Build the project
+### Step 2: Build the project
 
-In this directory, create a project with `playbook.yml` as the entry point
-that:
+In this directory, create a project with `playbook.yml` as the entry point.
+Pin `geerlingguy.nginx` version 3.3.1 in a `requirements.yml`, and install
+it before you run the playbook. The project:
 
-1. Installs `geerlingguy.nginx` version 3.3.1 from a `requirements.yml`.
-2. Uses the role to run two sites on each node:
+1. Uses the role to run two sites on each node:
 
    | Site       | Port | Title            |
    |------------|------|------------------|
    | `workshop` | 8080 | Ansible workshop |
    | `docs`     | 8081 | Workshop docs    |
 
-3. Gives each site a home page with its title and the host's name, like in
+2. Gives each site a home page with its title and the host's name, like in
    exercise 04.
-4. Removes nginx's default site, so port 80 doesn't answer.
-5. Passes `ansible-lint` without changes to the Galaxy role.
+3. Removes nginx's default site, so port 80 doesn't answer.
+4. Passes `ansible-lint` without changes to the Galaxy role.
 
 Finally, think about this: when would you write your own role, as in
 exercise 04, and when would you use one from Galaxy?
