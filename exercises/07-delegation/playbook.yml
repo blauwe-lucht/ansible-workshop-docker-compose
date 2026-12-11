@@ -28,4 +28,4 @@
         ansible.builtin.copy
         content="{{ inventory_hostname }}: {{ ansible_facts['distribution'] }}
         {{ ansible_facts['distribution_version'] }}\n"
-        dest=/home/ansible/nodes-report.txt mode=0644
+        dest=/home/ansible/report-{{ inventory_hostname }}.txt mode=0644

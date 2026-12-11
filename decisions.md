@@ -132,10 +132,14 @@
   `ansible-lint` flags it, so students would never write it from scratch,
   yet they meet it in existing code. Its nginx is a plain install with the
   default site: the exercise is about delegation, not nginx.
+- **Exercise 07 covers only delegation basics**: where a task runs, as which
+  user, and delegating to other nodes. Each node writes its own report, so a
+  report for the whole group, with `hostvars`, `groups`, several plays and a
+  Jinja loop, stays out. `hostvars` and `groups` are taught orally, and
+  exercise 09 introduces the Jinja loop.
 - **Exercise 07 leaves out `run_once`**: it runs once per batch and not at
   all once with `strategy: free`, which is too much fine print for a basic
-  course, and `ansible-lint` flags every use. Work for the whole group, such
-  as a report on `acs`, goes in a separate play on `localhost`.
+  course, and `ansible-lint` flags every use.
 - **Exercise 08 tests with an Ansible playbook, `verify.yml`**: it uses only
   concepts students know, and it's what Molecule runs as its default
   verifier. Testinfra would add pytest and Python; Molecule needs throwaway
