@@ -13,6 +13,11 @@ the project shows what you learned in this course.
   given file exists, so a rerun doesn't download again.
 - **`headers` and `follow_redirects: none`** on `ansible.builtin.uri`: send
   your own request headers, and check a redirect instead of following it.
+- **`ansible-inventory --graph`** shows the groups in your inventory and the
+  hosts in each, so you can check them before you run a play.
+- **`ansible.builtin.wait_for`** with `host` and `port` waits until a port
+  answers. Give it a short `timeout`: by default it waits five minutes
+  before it fails.
 
 Everything else you know from earlier exercises.
 
@@ -20,14 +25,14 @@ Everything else you know from earlier exercises.
 
 Reset the nodes first, so the sites from previous exercises are gone; see
 "Reset the nodes" in the main README. Then log in to `acs`, where you run
-every command in this exercise:
+the commands in this exercise, unless a step names another node:
 
 ```bash
 ssh -p 2220 ansible@localhost
 cd exercises/09-wordpress
 ```
 
-The directory has only this README. Steps 1 to 6 are the assignment; the
+The directory has only this README. Steps 1 to 7 are the assignment; the
 extras are for when you have time left. The [reference](#reference) below the
 steps has the facts about WordPress, MariaDB and nginx: read each part when a
 step needs it.
@@ -64,45 +69,147 @@ curl -H "Host: blog.example.test" http://node1/
 
 ## Assignment
 
-### Step 1: The project and its tests
+### Step 1: The project
 
-Set up the project with the inventory groups above. Then write `verify.yml`
-for the end result, before anything else: through the proxy, the home page
-of each site shows its own title. Don't follow redirects: a site that's not
-set up yet redirects to its setup page, and the test should then fail with a
-clear status code. Run it and watch it fail.
+Create the project files, like in the earlier exercises: `ansible.cfg` and
+an inventory with the groups `proxy`, `web` and `db` from the table above.
+Check that each node is in the right group:
 
-### Step 2: The secrets
+```bash
+ansible-inventory --graph
+```
 
-The `sudo` password and the database password of each site come from the
-vault. Ansible reads the vault password from a file in your home directory
-on `acs`, outside the project and readable only by you, so it doesn't ask
-for it on every run.
+Then write a `playbook.yml` that pings every node with the
+`ansible.builtin.ping` module, and run it to check that Ansible reaches
+them all. The next steps replace this play with the real work.
 
-### Step 3: The WordPress servers
+### Step 2: The test
 
-Write a role `wordpress` and use it for both WordPress servers; see
-[The WordPress servers](#the-wordpress-servers). What differs per site lives
-with the server it belongs to. Check each server, such as
-`curl http://node2/wp-admin/install.php`: it can't reach a database yet.
+Write `verify.yml`, which checks the expected final result, the way a
+visitor sees it: from `acs`, for each site, fetch `http://node1/` with the
+site's host name in the `Host` header, and check that the page's `<title>`
+element holds the site's title from the table above. You set these titles
+in the WordPress setup of the last step. How WordPress puts a title into
+`<title>`, you only see once a site runs: for now, write down what you
+expect. The verify play runs on `localhost`, because the test runs on `acs`
+itself.
+
+Don't follow redirects. A WordPress site that isn't set up yet redirects to
+its setup page, and the test should fail on that, not on the setup page.
+
+Try the check by hand first, on `acs`:
+
+```bash
+curl -s -H "Host: blog.example.test" http://node1/ | grep '<title>'
+```
+
+Run `verify.yml`. It fails now, because nothing runs on `node1` yet: the
+error says `Connection refused`. This check tests the whole chain, so it
+only passes after step 7, once every layer works.
+
+Steps 4 to 6 each give a check to run by hand on the node they name, and
+what it shows once the step is done. Turn that check into a task in
+`verify.yml`, with a module that fits the check; use `command` or `shell`
+only when no module does. Put each new check in a play above the earlier
+ones, so `verify.yml` checks the project layer by layer, from the database
+up: the first failing check points at the broken layer.
+
+Each of these checks fails when you add it, and must pass before its step is
+done. It must also keep passing in every later step, so test what stays
+true, not a message that only shows on the way.
+
+### Step 3: The secrets
+
+Use Vault to keep the `sudo` password and the database password of each
+site secure. Ansible reads the vault password from a file in your home
+directory on `acs`, outside the project and readable only by you, so it
+doesn't ask for it on every run. This means you create the vault password
+file again every time `acs` is recreated.
 
 ### Step 4: The database server
 
-Set up MariaDB with a database and user per site; see
-[The database server](#the-database-server). Each user may only connect from
-its own WordPress server. The install page from step 3 now has the title
-`WordPress &rsaquo; Installation`.
+Set up MariaDB on the database server; see
+[The database server](#the-database-server). The databases and users for
+the sites come in the next step.
 
-### Step 5: The proxy
+Check by hand, on `node2`, that the database server answers:
+
+```bash
+timeout 2 cat < /dev/tcp/node4/3306
+```
+
+Bash opens a network connection for a path like `/dev/tcp/<host>/<port>`,
+`cat` shows what the server sends, and `timeout` stops it after 2 seconds.
+Before this step it says `Connection refused`. Now MariaDB answers with a
+message that `node2` is not allowed to connect: it has no users yet.
+
+Turn this check into a task in `verify.yml`: from each WordPress server,
+the database server answers on port 3306.
+
+### Step 5: The WordPress servers
+
+Write a role `wordpress` and use it for both WordPress servers; see
+[The WordPress servers](#the-wordpress-servers). The role is the same for
+both servers; only the site's name, host name and database password differ.
+Consider the best place to put this information for each server.
+
+Each site needs its own database and database user on the database server,
+and only its WordPress server knows which. Let the role create them, so
+adding a site needs no change to the database play. Each user may only
+connect from its own WordPress server.
+
+Check by hand, on `acs`, that WordPress reaches its database:
+
+```bash
+curl -s http://node2/wp-admin/install.php | grep '<title>'
+```
+
+It shows `WordPress &rsaquo; Installation`. If WordPress can't reach its
+database, it shows `Database Error`, with status code 500. The database
+check from step 4 on `node2` now shows the MariaDB version instead of the
+message.
+
+Turn this check into a task in `verify.yml`: each WordPress server's install
+page answers with status code 200.
+
+Don't set up the WordPress servers yet, you'll do that in step 7.
+
+### Step 6: The proxy
 
 Forward each host name to its WordPress server; see [The proxy](#the-proxy).
-Check both sites through the proxy with `curl -H "Host: ..."`.
 
-### Step 6: Finish and check
+Check by hand, on `acs`, for both host names:
+
+```bash
+curl -s -H "Host: blog.example.test" http://node1/wp-admin/install.php \
+  | grep '<title>'
+```
+
+It shows `WordPress &rsaquo; Installation`. Check the install page, not the
+home page: the home page redirects to the setup until the last step.
+
+Turn this check into a task in `verify.yml`: through the proxy, each host
+name reaches a WordPress install page with status code 200.
+
+### Step 7: Finish and check
 
 Run the WordPress setup for both sites; see
-[The WordPress setup](#the-wordpress-setup). Now `verify.yml` passes. A
-second run of `playbook.yml` shows `changed=0`, and `ansible-lint` passes.
+[The WordPress setup](#the-wordpress-setup).
+
+Before you run `verify.yml`, look at the real `<title>` of each home page
+and compare it with what your test expects:
+
+```bash
+curl -s -H "Host: blog.example.test" http://node1/ | grep '<title>'
+```
+
+If they differ, decide which one is wrong: your expectation, or the site.
+Change only that one. Don't copy the page's output into the test: a test
+that expects whatever the site shows always passes. Check what matters,
+the site's own title, and not every detail WordPress adds around it.
+
+Now `verify.yml` passes. A second run of `playbook.yml` shows `changed=0`,
+and `ansible-lint` passes.
 
 Adding a site takes a new node in `web` and its own variables, but no other
 change. Check your project for that: what would you change for a site
@@ -120,17 +227,26 @@ change. Check your project for that: what would you change for a site
 
 ## Expected result
 
-```bash
-curl -s -H "Host: blog.example.test" http://node1/ | grep '<title>'
-# <title>Workshop blog</title>
-curl -s -H "Host: shop.example.test" http://node1/ | grep '<title>'
-# <title>Workshop shop</title>
-```
-
+Through the proxy, each site's home page shows its own title.
 `verify.yml` passes, the passwords are encrypted, a second run of
 `playbook.yml` shows `changed=0` for every host, and `ansible-lint` passes.
 
 ## Reference
+
+### The database server
+
+- The package `mariadb-server` provides the service `mariadb`. It accepts
+  connections from other hosts on port 3306 out of the box.
+- The `ansible.mariadb.mariadb_db` and `ansible.mariadb.mariadb_user` modules
+  run on the database server and need the package `python3-PyMySQL` there.
+  On a fresh install, `root` has no password and logs in through a socket:
+  give the modules `login_unix_socket: /var/lib/mysql/mysql.sock`.
+- Each site gets a database and a user with the site's name, for example
+  `blog`. A user is a name plus the host it may connect from, such as
+  `blog` from `172.30.0.12`. MariaDB sees the IP address of the WordPress
+  server, which is in that server's facts:
+  `ansible_facts['default_ipv4']['address']`.
+- `priv: "blog.*:ALL"` gives the user all rights on database `blog` only.
 
 ### The WordPress servers
 
@@ -163,24 +279,10 @@ curl -s -H "Host: shop.example.test" http://node1/ | grep '<title>'
   require_once ABSPATH . 'wp-settings.php';
   ```
 
-- `curl http://node2/wp-admin/install.php` shows a page with the title
-  `WordPress &rsaquo; Installation` once WordPress reaches its database, and
-  `Error establishing a database connection` until then.
-
-### The database server
-
-- The package `mariadb-server` provides the service `mariadb`. It accepts
-  connections from other hosts on port 3306 out of the box.
-- The `ansible.mariadb.mariadb_db` and `ansible.mariadb.mariadb_user` modules
-  need the package `python3-PyMySQL` on the database server. On a fresh
-  install, `root` has no password and logs in through a socket: give the
-  modules `login_unix_socket: /var/lib/mysql/mysql.sock`.
-- Each site gets a database and a user with the site's name, for example
-  `blog`. A user is a name plus the host it may connect from, such as
-  `blog` from `172.30.0.12`. MariaDB sees the IP address of the WordPress
-  server, which is in that server's facts:
-  `ansible_facts['default_ipv4']['address']`.
-- `priv: "blog.*:ALL"` gives the user all rights on database `blog` only.
+- `http://node2/wp-admin/install.php` has the title
+  `WordPress &rsaquo; Installation` once WordPress reaches its database,
+  also after the setup. Until then, it shows
+  `Error establishing a database connection`, with status code 500.
 
 ### The proxy
 

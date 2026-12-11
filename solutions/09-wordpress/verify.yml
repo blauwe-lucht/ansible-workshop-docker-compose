@@ -1,4 +1,40 @@
 ---
+- name: Verify the database server
+  hosts: web
+  gather_facts: false
+  tasks:
+    - name: Check that the database server answers
+      ansible.builtin.wait_for:
+        host: node4
+        port: 3306
+        timeout: 5
+
+- name: Verify the WordPress servers
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Check that each server's WordPress reaches its database
+      ansible.builtin.uri:
+        url: http://{{ item }}/wp-admin/install.php
+      loop:
+        - node2
+        - node3
+
+- name: Verify the proxy
+  hosts: localhost
+  gather_facts: false
+  vars:
+    host_names:
+      - blog.example.test
+      - shop.example.test
+  tasks:
+    - name: Check that the proxy forwards each host name to WordPress
+      ansible.builtin.uri:
+        url: http://node1/wp-admin/install.php
+        headers:
+          Host: "{{ item }}"
+      loop: "{{ host_names }}"
+
 - name: Verify the WordPress sites
   hosts: localhost
   gather_facts: false

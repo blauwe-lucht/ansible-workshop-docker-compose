@@ -18,6 +18,22 @@
     group: apache
     creates: /var/www/html/wp-settings.php
 
+- name: Create the site's database
+  ansible.mariadb.mariadb_db:
+    name: "{{ wordpress_site }}"
+    login_unix_socket: /var/lib/mysql/mysql.sock
+  delegate_to: "{{ wordpress_db_host }}"
+
+- name: Create the site's database user, only for this server
+  ansible.mariadb.mariadb_user:
+    name: "{{ wordpress_site }}"
+    host: "{{ ansible_facts['default_ipv4']['address'] }}"
+    password: "{{ wordpress_db_password }}"
+    priv: "{{ wordpress_site }}.*:ALL"
+    login_unix_socket: /var/lib/mysql/mysql.sock
+  delegate_to: "{{ wordpress_db_host }}"
+  no_log: true
+
 - name: Configure WordPress
   ansible.builtin.template:
     src: wp-config.php.j2

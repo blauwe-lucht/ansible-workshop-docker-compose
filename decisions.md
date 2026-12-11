@@ -170,13 +170,43 @@
   in the playbook is an extra.
 - **Exercise 09's database users are limited to their server's IP address**:
   MariaDB sees the client's IP, and Docker's reverse lookup doesn't return
-  the node name. The IP comes from the facts, so the web play runs first.
+  the node name. The IP comes from the facts.
+- **Exercise 09's role creates its site's database and user**, delegated to
+  the database server: each WordPress server uses its own variables and
+  facts, without `hostvars` loops or a fixed play order, adding a site
+  leaves the database play alone, and the final project uses delegation
+  from exercise 07. The database play runs first, as the web servers need
+  it.
+- **Exercise 09's `verify.yml` grows with each step**: each step gives a
+  manual check, run on the node it names, and the student turns it into a
+  task with a fitting module. That's how infra tests come about in
+  practice, and it gives every step a red-to-green cycle. The checks stay
+  true until the end, such as `install.php` answering 200 before and after
+  the setup, and run from the database up, so the first failure points at
+  the broken layer.
+- **Exercise 09 checks the database port with Bash's `/dev/tcp`**: the nodes
+  have no `nc`, `telnet` or MariaDB client, and Rocky's minimal `curl` has
+  no telnet support. MariaDB's greeting shows whether the host may connect.
 - **Exercise 09 uses a vault password file**: `playbook.yml` and
   `verify.yml` both load the vault and run often, and a prompt on every run
   slows the final project down. Students keep the file outside the project,
   readable only by them, as exercise 06 teaches. The solution keeps
   `.vault-password` next to the playbook: its password `workshop` isn't a
   secret, and the trainer can run it straight away.
+- **Exercise 09 builds the project and the test in separate steps**, each
+  with its own check: a beginner then knows the project works before
+  writing the test, and which failure the test should show. The project
+  step checks connectivity with a ping play, not an ad-hoc command, so
+  `playbook.yml` exists and runs from the start.
+- **Exercise 09's README doesn't show the rendered `<title>`**: students
+  write the test from the site table, then compare it with the real page
+  after the setup. That's the real-world case of a test whose exact
+  expected value depends on another system's output, and it teaches to
+  decide whether the expectation or the system is wrong, never to copy the
+  output into the test.
+- **Exercises introduce handy commands where they fit**, such as
+  `ansible-inventory --graph` in exercise 09: students pick up tools for
+  daily work along the way.
 - **Exercise 09's reference comes after the steps**, and each step links to
   the part it needs: students reach the assignment without first reading
   every Linux, web and database fact.

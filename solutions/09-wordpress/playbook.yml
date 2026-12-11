@@ -1,10 +1,4 @@
 ---
-- name: Set up the WordPress servers
-  hosts: web
-  become: true
-  roles:
-    - wordpress
-
 - name: Set up the database server
   hosts: db
   become: true
@@ -22,21 +16,11 @@
         state: started
         enabled: true
 
-    - name: Create a database per site
-      ansible.mariadb.mariadb_db:
-        name: "{{ hostvars[item]['wordpress_site'] }}"
-        login_unix_socket: /var/lib/mysql/mysql.sock
-      loop: "{{ groups['web'] }}"
-
-    - name: Create a database user per site, only for its WordPress server
-      ansible.mariadb.mariadb_user:
-        name: "{{ hostvars[item]['wordpress_site'] }}"
-        host: "{{ hostvars[item]['ansible_facts']['default_ipv4']['address'] }}"
-        password: "{{ hostvars[item]['wordpress_db_password'] }}"
-        priv: "{{ hostvars[item]['wordpress_site'] }}.*:ALL"
-        login_unix_socket: /var/lib/mysql/mysql.sock
-      loop: "{{ groups['web'] }}"
-      no_log: true
+- name: Set up the WordPress servers
+  hosts: web
+  become: true
+  roles:
+    - wordpress
 
 - name: Set up the reverse proxy
   hosts: proxy
