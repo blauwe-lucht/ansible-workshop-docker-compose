@@ -114,9 +114,14 @@
   whole file**: variables keep readable, searchable names, while a key is a
   secret as a whole and deployed as-is. Doing both shows when to use which.
   The solution commits a meaningless test key, encrypted.
-- **Exercise 06 has students retrieve a secret without a hint**:
-  `ansible-vault view` refuses a vars file with inline values, which shows
-  that only the values are encrypted.
+- **Exercise 06 has students retrieve a secret with an ad-hoc command**,
+  introduced in its concepts: no earlier exercise uses one, and `debug`
+  shows a variable without logging in on a node. `ansible-vault view`
+  refuses a vars file with inline values, which shows that only the values
+  are encrypted.
+- **Exercise 06 checks the encryption with `grep -r password group_vars`**:
+  it lists every secret, the `sudo` password included, and skips the
+  README, which mentions the plain values.
 - **Exercise 06 starts with a vault password file, then replaces it**: the
   file makes the first steps easy, and finding an alternative teaches that a
   stored password undoes the encryption. The solution uses

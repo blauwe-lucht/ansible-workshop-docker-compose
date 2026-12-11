@@ -36,6 +36,12 @@ they can safely be stored in Git, and keep them out of Ansible's output.
   find every variable with `grep`, even though its value is encrypted.
 - **`--diff`**: shows what a task changes in a file, including its content.
 - **`no_log: true`**: hides a task's arguments and result from the output.
+- **Ad-hoc commands**: `ansible` runs a single module on hosts from the
+  inventory, without a playbook, for example
+  `ansible node1 -m ansible.builtin.ping`. `-a` passes the module's
+  arguments, as in `ansible node1 -m ansible.builtin.ping -a "data=hello"`.
+  It uses `ansible.cfg` and the variables from `group_vars`, like a
+  playbook.
 
 ## Start
 
@@ -43,7 +49,7 @@ they can safely be stored in Git, and keep them out of Ansible's output.
 ssh -p 2220 ansible@localhost
 cd exercises/06-vault
 ansible-playbook playbook.yml
-grep -r s3cret .
+grep -r password group_vars
 ```
 
 The project is the result of exercise 02. The play runs, and `grep` shows
@@ -61,7 +67,8 @@ Choose a vault password and put it in a file in your home directory on
 2. The `sudo` password: it comes from the vault too, through a `vault_`
    variable.
 
-The play still runs, and `grep -r s3cret .` finds nothing.
+The play still runs, and `grep -r password group_vars` shows no plain
+passwords: only `!vault` values and references to `vault_` variables.
 
 ### Step 2: Encrypt a secret file
 
@@ -74,13 +81,13 @@ openssl genpkey -algorithm ed25519 -out files/app.key
 
 Encrypt the file as a whole, and deploy it to
 `/etc/pki/tls/private/app.key` on each node, owned by `root` and readable
-only by `root`.
+and writable only by `root`.
 
 ### Step 3: Retrieve a secret
 
-Erin forgot her database password. Find its plain text on `acs`, without
-running the playbook or logging in on a node. Find out why
-`ansible-vault view` works on `files/app.key` but not on `vault.yml`.
+Erin forgot her database password. Find its plain text on `acs` with an
+ad-hoc command, without running the playbook or logging in on a node. Find
+out why `ansible-vault view` works on `files/app.key` but not on `vault.yml`.
 
 ### Step 4: Without a password file
 
@@ -97,17 +104,19 @@ way you found in step 3. The next run only changes Bob's `db.pass`.
 
 ### Step 6: Keep secrets out of the output
 
-Run the play with `--diff` after changing a password. The passwords show up
-in the output, encrypted or not; on a fresh node, so does the TLS key. Make
-sure they don't.
+Change a password again, and run the play with `--diff`. The output shows
+the old and the new password in plain text, although the vault encrypts
+them. Reset a node, see "Reset the nodes" in the main README, and run the
+play with `--diff` again: the output shows the TLS key too. Make sure the
+output shows neither.
 
 Finally, think about this: when do you encrypt a single value, and when a
 whole file?
 
 ## Expected result
 
-- `grep -r s3cret .` finds nothing, and `head -1 files/app.key` shows
-  `$ANSIBLE_VAULT;1.1;AES256`.
+- `grep -r password group_vars` shows no plain passwords, and
+  `head -1 files/app.key` shows `$ANSIBLE_VAULT;1.1;AES256`.
 - On each node, `sudo openssl pkey -in /etc/pki/tls/private/app.key -noout`
   succeeds, and `sudo ls -l /etc/pki/tls/private/app.key` shows
   `-rw-------. 1 root root`.
