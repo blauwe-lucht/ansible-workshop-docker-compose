@@ -207,6 +207,14 @@
 - **Exercises introduce handy commands where they fit**, such as
   `ansible-inventory --graph` in exercise 09: students pick up tools for
   daily work along the way.
+- **Exercise 09 asks for a proxy play that needs no change for a new site**
+  in the proxy step itself: stated only at the end, it would make students
+  rewrite a proxy config they typed out per site.
+- **Exercise 09's Vault step is checked by a ping play run as root**:
+  nothing else uses the secrets yet, and every step needs a check.
+- **Exercise 09 names the `ansible.mariadb` collection as preinstalled**:
+  after exercise 05, students would otherwise add it to a
+  `requirements.yml`.
 - **Exercise 09's reference comes after the steps**, and each step links to
   the part it needs: students reach the assignment without first reading
   every Linux, web and database fact.

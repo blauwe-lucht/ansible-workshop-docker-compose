@@ -18,6 +18,10 @@ the project shows what you learned in this course.
 - **`ansible.builtin.wait_for`** with `host` and `port` waits until a port
   answers. Give it a short `timeout`: by default it waits five minutes
   before it fails.
+- **`{% for %}` in a template** repeats a part of the template for each
+  item of a list, and `{% endfor %}` ends that part.
+- **The `ansible.mariadb` collection** holds the MariaDB modules. It comes
+  with Ansible, so you don't install it.
 
 Everything else you know from earlier exercises.
 
@@ -31,6 +35,9 @@ the commands in this exercise, unless a step names another node:
 ssh -p 2220 ansible@localhost
 cd exercises/09-wordpress
 ```
+
+To run a command on a node, log in to it from `acs`, for example with
+`ssh node2`.
 
 The directory has only this README. Steps 1 to 7 are the assignment; the
 extras are for when you have time left. The [reference](#reference) below the
@@ -90,7 +97,7 @@ visitor sees it: from `acs`, for each site, fetch `http://node1/` with the
 site's host name in the `Host` header, and check that the page's `<title>`
 element holds the site's title from the table above. You set these titles
 in the WordPress setup of the last step. How WordPress puts a title into
-`<title>`, you only see once a site runs: for now, write down what you
+`<title>`, you only see once a site runs: for now, the test holds what you
 expect. The verify play runs on `localhost`, because the test runs on `acs`
 itself.
 
@@ -120,11 +127,15 @@ true, not a message that only shows on the way.
 
 ### Step 3: The secrets
 
-Use Vault to keep the `sudo` password and the database password of each
-site secure. Ansible reads the vault password from a file in your home
+Choose a database password for each site. Use Vault to keep these and the
+`sudo` password secure. Ansible reads the vault password from a file in your home
 directory on `acs`, outside the project and readable only by you, so it
 doesn't ask for it on every run. This means you create the vault password
 file again every time `acs` is recreated.
+
+Check that Ansible can use the secrets: let the ping play run as root,
+which needs the `sudo` password from the vault, and run it. `grep -r` for
+a database password finds nothing in the project.
 
 ### Step 4: The database server
 
@@ -172,11 +183,13 @@ message.
 Turn this check into a task in `verify.yml`: each WordPress server's install
 page answers with status code 200.
 
-Don't set up the WordPress servers yet, you'll do that in step 7.
+Don't run the WordPress setup yet: WordPress remembers the address you set
+it up through, so you do that through the proxy in step 7.
 
 ### Step 6: The proxy
 
 Forward each host name to its WordPress server; see [The proxy](#the-proxy).
+Adding a site needs no change to the proxy play either.
 
 Check by hand, on `acs`, for both host names:
 
@@ -281,8 +294,8 @@ Through the proxy, each site's home page shows its own title.
 
 - `http://node2/wp-admin/install.php` has the title
   `WordPress &rsaquo; Installation` once WordPress reaches its database,
-  also after the setup. Until then, it shows
-  `Error establishing a database connection`, with status code 500.
+  also after the setup. Until then, it has the title `Database Error` and
+  says `Error establishing a database connection`, with status code 500.
 
 ### The proxy
 
