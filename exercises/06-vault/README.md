@@ -101,6 +101,8 @@ password too.
 
 Change Bob's database password to a new value, and check the new value the
 way you found in step 3. The next run only changes Bob's `db.pass`.
+Encrypt the new value with the same vault password as the other secrets:
+Ansible can't decrypt a value encrypted with another one.
 
 ### Step 6: Keep secrets out of the output
 
