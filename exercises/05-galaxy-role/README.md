@@ -31,7 +31,7 @@ from exercise 04, in a project you set up from scratch.
 
 ## Start
 
-The directory has only this README. You set up the whole project yourself,
+The directory has only this README. You set up the whole project yourself in Part 2,
 like in the earlier exercises. Reset the nodes first, so the sites from
 exercise 04 are gone; see "Reset the nodes" in the main README.
 
